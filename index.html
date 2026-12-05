@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>自强书院 · 专业方向探索</title>
+<meta name="description" content="面向清华大学自强书院学生的五维专业方向探索原型">
+<style>
+:root{font-family:"Microsoft YaHei","PingFang SC",sans-serif;color:#2e2443;background:#f2ecfc;line-height:1.65;--purple:#5936a1}
+*{box-sizing:border-box}body{margin:0;min-height:100vh}body::before{content:"";position:fixed;inset:0;z-index:-1;background:#f2ecfc linear-gradient(180deg,#f6f0fc26 0%,#f2ecfc61 50%,#f2ecfcf0 100%);background-image:linear-gradient(180deg,#f6f0fc26 0%,#f2ecfc61 50%,#f2ecfcf0 100%),url("./tsinghua-second-gate.webp");background-position:center;background-size:cover;background-repeat:no-repeat}
+header{background:#fff;color:#452e68;border-bottom:1px solid #e4d8f3}nav,main,footer{width:min(100% - 32px,900px);margin:auto}nav{display:flex;justify-content:space-between;gap:16px;padding:18px 0}nav span,footer{font-size:.875rem}main{padding:32px 0}section{margin-bottom:24px}.hero{background:linear-gradient(90deg,#fbf8ff 0%,#f3e9fcef 52%,#efe3fa90 100%);color:#372451;border:1px solid #fff;border-radius:24px;padding:clamp(24px,6vw,56px)}h1{font-size:clamp(2rem,6vw,3.5rem);line-height:1.2;margin:10px 0}h2,h3,p{margin:0 0 12px}h2{line-height:1.35}.hero p{max-width:36em;color:#493759}.eyebrow{color:#5936a1;font-weight:700}.card{background:#fff;border:1px solid #e4d8f3;border-radius:20px;padding:clamp(18px,4vw,32px)}button{font:inherit;cursor:pointer;border:1px solid transparent;border-radius:10px;padding:9px 18px;background:var(--purple);color:white;font-weight:700}button.secondary{background:white;color:var(--purple);border-color:#d9c9ee}button:disabled{opacity:.5;cursor:default}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #8059cf;outline-offset:3px}.hero button{margin-top:8px}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}.meta{color:#625873;font-size:.9rem}progress{display:block;width:100%;height:12px;accent-color:var(--purple);margin:6px 0 20px}fieldset{padding:0;border:0;margin:0;min-width:0}legend{font-size:1.25rem;font-weight:700;margin-bottom:14px}.choice{display:flex;align-items:center;gap:10px;padding:9px 12px;margin:7px 0;border:1px solid #e7e0f0;border-radius:10px;cursor:pointer}.choice:has(input:checked){border-color:var(--purple);background:#f3ecff}input{accent-color:var(--purple)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:20px}.grid ul{margin:0;padding-left:1.25em}.score{display:grid;grid-template-columns:7em 1fr 3.9em;gap:7px;align-items:center;font-size:.88rem;margin:8px 0}.track{height:10px;border-radius:8px;background:#ebe5f4;overflow:hidden}.track i{display:block;height:100%;background:#6840b6;border-radius:inherit}.rank{padding-left:1.6em}.rank li{padding:7px 0}.rank strong{margin-right:8px}.result-title{color:var(--purple);font-size:clamp(1.6rem,4vw,2.4rem)}a{color:var(--purple)}footer{padding:16px 20px 20px;margin-bottom:24px;color:#51456a;background:#fbf8ff;border:1px solid #e4d8f3;border-radius:16px}footer a{display:inline-block;margin-right:14px}[hidden]{display:none!important}
+@media(max-width:560px){body::before{background-position:53% center}.hero{background:linear-gradient(90deg,#fbf8ff 0%,#f3e9fcec 72%,#efe3fac9 100%)}}
+</style>
+<header><nav><strong>自强书院 · 智慧能源</strong><span>探索原型</span></nav></header>
+<main>
+<section class="hero" id="intro">
+  <span class="eyebrow">面向清华大学自强书院学生</span>
+  <h1>专业方向探索</h1>
+  <p>用 25 道校园与生活情境题梳理你的五项能力倾向，看看与书院的哪些专业出口最接近。大一新生可以直接作答。</p>
+  <button id="start">开始测评</button>
+</section>
+<section class="card" id="quiz" hidden>
+  <div class="meta" id="progress-label"></div>
+  <progress id="progress" aria-label="答题进度"></progress>
+  <p class="meta">请回想学习、生活或小组活动中的类似经历，选择最接近实际做法的一项。</p>
+  <fieldset><legend id="question" tabindex="-1"></legend><div id="choices"></div></fieldset>
+  <div class="actions"><button class="secondary" id="back">上一题</button><button id="next">下一题</button></div>
+</section>
+<section class="card" id="result" hidden aria-labelledby="result-heading">
+  <h2 id="result-heading" tabindex="-1">你的匹配结果</h2>
+  <p class="meta" id="result-label">首选探索方向</p>
+  <h3 class="result-title" id="best"></h3>
+  <p id="description"></p>
+  <div class="grid"><div><h3>五维能力对照</h3><p class="meta">每项满分 5 · 自评 / 方向参考值</p><div id="profile"></div></div>
+  <div><h3>匹配排序</h3><ol class="rank" id="ranking"></ol></div></div>
+  <details><summary>匹配分如何计算</summary><p>各维度取 5 道题的平均分，再与方向参考值计算五维均方根距离。匹配分 = 100 ×（1 − 距离 ÷ 4），分数越高代表两个向量越接近。同分时并列。社会价值感衡量你在实际决策中考虑他人和公共影响的习惯。方向参考值反映这些任务在各方向中的侧重，结果用于探索。</p></details>
+  <div class="actions"><button id="save-result">保存结果图片</button><button class="secondary" id="restart">重新测评</button></div>
+  <p class="meta" id="save-status" role="status" hidden></p>
+</section>
+<section class="card" aria-labelledby="directions">
+  <h2 id="directions">书院的 10 个探索方向</h2>
+  <div class="grid" id="majors"></div>
+  <details><summary>四个工科专业的调研摘要</summary><dl id="research"></dl></details>
+</section>
+</main>
+<footer>
+  <p>四个工科专业的参考值结合访谈和课程调研拟定，六个交叉方向的参考值为任务侧重推定。题目与参考值尚待试测校准。答题数据仅在当前页面内计算。</p>
+  <a href="https://zqc.tsinghua.edu.cn/syzl/syjs.htm">自强书院介绍</a>
+  <a href="https://www.admissions.tsinghua.edu.cn/info/1016/2111.htm">清华大学本科招生网专业目录</a>
+</footer>
+<script>
+const dimensions = [
+  ['实践制造素养',
+    '用纸板做一个桌面支架时，我会先量清需要的尺寸再动手。',
+    '需要固定两块纸板时，我会根据承重和拆卸需要选择连接方式。',
+    '小组要做一个展示模型时，我会先做一个简易样品试试效果。',
+    '装起来的收纳架有些摇晃时，我会逐个检查连接处，找出松动的位置。',
+    '调整好手机支架后，我会用几种不同的摆放方式试试它是否稳定。'],
+  ['信息编程素养',
+    '整理小组报名信息时，我会给姓名、场次和联系方式分别设一列。',
+    '要从一张活动名单里找出所有未签到的人时，我会尝试用表格筛选。',
+    '每周都要做同一类数据汇总时，我会尝试用表格公式或其他工具自动计算。',
+    '要让工具按规则给作业文件改名时，我能把要求写成清楚、可重复的步骤。',
+    '表格算出的总额有误时，我会用几条能手算的记录检查公式。'],
+  ['系统思维能力',
+    '筹备小组展示时，我会找出哪些任务必须等上一项完成后才能开始。',
+    '小组准备临时更换活动场地时，我会想想这会影响哪些人和后续安排。',
+    '食堂入口排长队时，我会查看取餐、结账和通道，找出最容易堵住的一环。',
+    '活动经费有限时，我会先列清哪些项目必须保留，再比较不同做法。',
+    '预计活动参与人数可能翻倍时，我会提前考虑签到、场地和物资该怎么调整。'],
+  ['理论分析能力',
+    '比较两条上课路线哪条更快时，我会把步行和等候的时间分开估算。',
+    '想比较两种杯子哪个更保温时，我会尽量让起始水温、水量和放置时间相同。',
+    '同一扇窗有时吹进风、有时没有时，我会提出可能解释，再想想怎样区分它们。',
+    '有人说换了学习方法后成绩提高，我会考虑还有哪些因素可能造成变化。',
+    '估计一包纸能用多久时，我会先写下每天大约用多少张，再检查这个假设是否合理。'],
+  ['社会价值感',
+    '安排集体活动时，我会主动了解时间或地点会不会让部分同学难以参加。',
+    '小组提出教室节电办法时，我会考虑它会怎样影响其他使用者。',
+    '准备向同学发问卷时，我会检查哪些个人信息是这个调查真正需要的。',
+    '为活动采购物资时，我会考虑剩余物品能否留给下一次活动继续使用。',
+    '改动公共空间的使用规则前，我会征询可能受影响同学的意见。']
+];
+const majors = [
+  ['智能电网',[3,5,5,4,5],'用负荷预测、运行数据和调度模型解决供需平衡、新能源接入与韧性问题。'],
+  ['智能动力',[4,5,4,5,4],'融合动力设备机理、运行数据与控制算法，估计装置状态并优化运行。'],
+  ['能源材料',[5,3,3,5,4],'关注材料组成、制备、结构与服役性能，通过表征和对照实验验证机制。'],
+  ['功率芯片与器件',[5,4,3,5,4],'用半导体和电热机理设计功率器件，结合仿真、样品测试评价性能与可靠性。'],
+  ['储能和氢能',[5,3,4,4,5],'研究储能及用氢装置的材料、效率与衰减，并评估安全和系统集成。'],
+  ['碳中和和新能源',[3,4,5,4,5],'比较多种用能或供能路径的成本、效率与碳排放，考虑供需波动和边界条件。'],
+  ['电气工程及其自动化',[5,4,5,5,4],'从电磁、电路与信号模型出发理解电机和电力电子，通过读波形、接线调试和实验验证自动控制及电网运行方案。'],
+  ['能源与动力工程',[4,4,4,5,4],'以热力学、传热、流体和燃烧解释能量转换，用模型、仿真、实验和现场数据研究换热器、泵、风机与动力装置。'],
+  ['车辆工程',[5,4,5,4,4],'以整车为对象，把底盘、动力、电池和控制联接起来，通过多工况试验权衡性能、安全与可制造性。'],
+  ['建筑环境与能源应用工程',[4,4,5,4,5],'以热与流动为基础营造舒适空间，结合现场测量和智能控制，权衡温湿度、空气品质、用能与供能约束。']
+];
+const byId = id => document.getElementById(id);
+const itemsPerDimension = dimensions[0].length - 1;
+const questions = Array.from({length:itemsPerDimension}, (_, round) =>
+  dimensions.map((items, dimension) => ({dimension, text:items[round + 1]}))
+).flat();
+const options = ['完全不符合我的做法','较不符合我的做法','有时符合我的做法','通常符合我的做法','很符合我的做法'];
+let answers = [];
+let current = 0;
+function showQuestion() {
+  const {text} = questions[current];
+  byId('progress-label').textContent = `第 ${current + 1} / ${questions.length} 题`;
+  byId('progress').max = questions.length;
+  byId('progress').value = answers.filter(Number.isInteger).length;
+  byId('question').textContent = text;
+  byId('choices').innerHTML = options.map((label,index) =>
+    `<label class="choice"><input type="radio" name="answer" value="${index + 1}" ${answers[current] === index + 1 ? 'checked' : ''}>${label}</label>`
+  ).join('');
+  byId('back').disabled = current === 0;
+  byId('next').disabled = answers[current] === undefined;
+  byId('next').textContent = current === questions.length - 1 ? '查看结果' : '下一题';
+  byId('question').focus();
+}
+function rankMajors(scores) {
+  return majors.map(([name, reference, description]) => {
+    const squaredDistance = scores.reduce((sum, score, i) => sum + (score - reference[i]) ** 2, 0);
+    return {name, reference, description, fit:Math.round((1 - Math.sqrt(squaredDistance / scores.length) / 4) * 1000) / 10};
+  }).sort((a,b) => b.fit - a.fit);
+}
+function dimensionScores(responses) {
+  return dimensions.map((_, dimension) => questions.reduce((sum, question, index) =>
+    sum + (question.dimension === dimension ? responses[index] : 0), 0) / itemsPerDimension);
+}
+function showResults() {
+  const scores = dimensionScores(answers);
+  const ranked = rankMajors(scores);
+  const best = ranked[0];
+  const leaders = ranked.filter(item => item.fit === best.fit);
+  byId('result-label').textContent = leaders.length > 1 ? '并列首选探索方向' : '首选探索方向';
+  byId('best').textContent = leaders.map(item => item.name).join('、');
+  byId('description').textContent = leaders.length === 1 ? best.description : `下方以${best.name}为例进行五维对照。`;
+  byId('profile').innerHTML = scores.map((score,i) => `<div class="score">
+    <span>${dimensions[i][0]}</span><span class="track" aria-hidden="true"><i style="width:${score * 20}%"></i></span>
+    <span>${score.toFixed(1)} / ${best.reference[i].toFixed(1)}</span></div>`).join('');
+  byId('ranking').innerHTML = ranked.map(item => `<li value="${ranked.findIndex(other => other.fit === item.fit) + 1}"><strong>${item.name}</strong>${item.fit.toFixed(1)} 分</li>`).join('');
+  byId('quiz').hidden = true;
+  byId('result').hidden = false;
+  byId('result-heading').focus();
+}
+function resultImage(scores, ranked) {
+  const canvas = document.createElement('canvas');
+  const context = canvas.getContext('2d');
+  if (!context) throw new Error('Canvas unavailable');
+
+  const width = 800;
+  const margin = 52;
+  const titleFont = '700 36px "Microsoft YaHei", "PingFang SC", sans-serif';
+  const best = ranked[0];
+  const leaders = ranked.filter(item => item.fit === best.fit);
+  context.font = titleFont;
+  const titles = [''];
+  for (const character of leaders.map(item => item.name).join('、')) {
+    const last = titles.length - 1;
+    if (context.measureText(titles[last] + character).width > width - margin * 2) {
+      titles.push(character);
+    } else {
+      titles[last] += character;
+    }
+  }
+
+  const titleBottom = 168 + (titles.length - 1) * 48;
+  const profileTop = titleBottom + 97;
+  const rankingTop = profileTop + 279;
+  const rowHeight = 34;
+  const height = rankingTop + 41 + (ranked.length - 1) * rowHeight + 110;
+  canvas.width = width * 2;
+  canvas.height = height * 2;
+  context.scale(2, 2);
+  context.fillStyle = '#f2ecfc';
+  context.fillRect(0, 0, width, height);
+  context.fillStyle = '#ffffff';
+  context.beginPath();
+  context.roundRect(24, 24, width - 48, height - 48, 22);
+  context.fill();
+
+  const text = (value, x, y, {size = 21, color = '#2e2443', bold = false, align = 'left'} = {}) => {
+    context.font = `${bold ? '700' : '400'} ${size}px "Microsoft YaHei", "PingFang SC", sans-serif`;
+    context.fillStyle = color;
+    context.textAlign = align;
+    context.fillText(value, x, y);
+  };
+  const right = width - margin;
+  const purple = '#5936a1';
+  text('自强书院 · 专业方向探索', margin, 78, {size:25, bold:true});
+  text(leaders.length > 1 ? '并列首选探索方向' : '首选探索方向', margin, 121, {color:purple});
+  titles.forEach((title, i) => text(title, margin, 168 + i * 48, {size:36, color:purple, bold:true}));
+  text(`匹配分 ${best.fit.toFixed(1)} / 100`, margin, titleBottom + 37);
+
+  text('五维自评分', margin, profileTop, {size:25, bold:true});
+  scores.forEach((score, i) => {
+    const y = profileTop + 49 + i * 43;
+    text(dimensions[i][0], margin, y);
+    context.fillStyle = '#eee7f8';
+    context.fillRect(240, y - 14, 388, 11);
+    context.fillStyle = purple;
+    context.fillRect(240, y - 14, 388 * score / 5, 11);
+    text(`${score.toFixed(1)} / 5`, right, y, {align:'right'});
+  });
+
+  text('专业方向匹配排序', margin, rankingTop, {size:25, bold:true});
+  ranked.forEach((item, i) => {
+    const y = rankingTop + 41 + i * rowHeight;
+    const place = ranked.findIndex(other => other.fit === item.fit) + 1;
+    text(`${place}. ${item.name}`, margin, y);
+    text(`${item.fit.toFixed(1)} 分`, right, y, {align:'right'});
+  });
+  text('结果基于自评，仅供专业探索参考。', margin, height - 52, {size:18, color:'#625873'});
+  return canvas;
+}
+
+async function saveResult() {
+  const button = byId('save-result');
+  const status = byId('save-status');
+  button.disabled = true;
+  status.hidden = false;
+  status.textContent = '正在生成结果图片…';
+  try {
+    const scores = dimensionScores(answers);
+    const canvas = resultImage(scores, rankMajors(scores));
+    const png = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+    if (!png) throw new Error('PNG export failed');
+    const url = URL.createObjectURL(png);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = '自强书院-专业方向测评结果.png';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    if (!byId('result').hidden) status.textContent = '已生成图片，请在浏览器下载记录中查看。';
+  } catch {
+    if (!byId('result').hidden) status.textContent = '图片生成失败，请重试。';
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function begin() {
+  answers = [];
+  current = 0;
+  byId('intro').hidden = true;
+  byId('result').hidden = true;
+  byId('save-status').hidden = true;
+  byId('quiz').hidden = false;
+  showQuestion();
+}
+byId('start').addEventListener('click', begin);
+byId('restart').addEventListener('click', begin);
+byId('save-result').addEventListener('click', saveResult);
+byId('back').addEventListener('click', () => { current--; showQuestion(); });
+byId('choices').addEventListener('change', event => {
+  answers[current] = Number(event.target.value);
+  byId('progress').value = answers.filter(Number.isInteger).length;
+  byId('next').disabled = false;
+});
+byId('next').addEventListener('click', () => {
+  if (current === questions.length - 1) showResults();
+  else { current++; showQuestion(); }
+});
+byId('majors').innerHTML = [['交叉工程方向',majors.slice(0,6)],['工科专业',majors.slice(6)]]
+  .map(([group,items]) => `<div><h3>${group}</h3><ul>${items.map(([name]) => `<li>${name}</li>`).join('')}</ul></div>`).join('');
+byId('research').innerHTML = majors.slice(6)
+  .map(([name,,description]) => `<dt><strong>${name}</strong></dt><dd>${description}</dd>`).join('');
+</script>
+</html>
